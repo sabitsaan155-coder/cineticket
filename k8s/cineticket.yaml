@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cineticket
+  namespace: cineticket
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cineticket
+  template:
+    metadata:
+      labels:
+        app: cineticket
+    spec:
+      containers:
+      - name: web
+        image: cineticket:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DEBUG
+          value: "1"
+        - name: SECRET_KEY
+          value: "k8s-demo-secret-key-change-me-1234567890"
+        - name: ALLOWED_HOSTS
+          value: "*"
+        - name: CSRF_TRUSTED_ORIGINS
+          value: "http://localhost:30081,http://127.0.0.1:30081"
+        - name: DATABASE_URL
+          value: "sqlite:////data/db.sqlite3"
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cineticket
+  namespace: cineticket
+spec:
+  type: NodePort
+  selector:
+    app: cineticket
+  ports:
+  - port: 8000
+    targetPort: 8000
+    nodePort: 30081

@@ -6,3 +6,4 @@ psycopg2-binary>=2.9,<3.0
 Pillow>=10.2,<11.0
 black>=24.0,<25.0
 ruff>=0.6,<1.0
+django-prometheus>=2.3.1

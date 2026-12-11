@@ -1,0 +1,18 @@
+alertmanager:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+server:
+  global:
+    scrape_interval: 15s
+  persistentVolume:
+    enabled: false
+  retention: 6h
+  service:
+    nodePort: 30090
+    type: NodePort
+  extraScrapeConfigs: |
+    - job_name: 'cineticket'
+      metrics_path: /metrics/
+      static_configs:
+        - targets: ['cineticket.cineticket.svc.cluster.local:8000']
